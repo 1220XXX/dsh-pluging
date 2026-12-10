@@ -1,0 +1,18 @@
+# 系统和编辑器文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+~$*
+
+# 本地开发产物
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# 本地环境配置
+.env
+.env.*
+!.env.example
