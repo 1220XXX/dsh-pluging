@@ -4,7 +4,7 @@ DocGit 是一个两人课程项目，目标是做一个可安装到 DeepSeek Har
 
 小组成员经常从同一份初稿出发，各自交回一份修改版。逐份复制容易漏掉改动，也很难分清同一段话是谁改的。DocGit 计划以初稿为基准，自动合并互不冲突的修改，把需要取舍的段落交给用户。
 
-**当前进度**：已建立仓库目录和初始文档。所有业务功能均未开始，模块接口待双方讨论。
+**当前进度**：已建立目录、文档和 TypeScript 开发环境。所有业务功能均未开始，模块接口待双方讨论。
 
 ## 计划中的功能
 
@@ -28,13 +28,33 @@ DocGit 是一个两人课程项目，目标是做一个可安装到 DeepSeek Har
 
 使用 TypeScript，按职责分模块并采用面向对象设计。目标宿主为 DeepSeek Harness 0.2.2-rc.5，采用 Cordis 原生插件机制。本地 HTTP 服务连接 Web 页面，必要的任务状态和修改记录保存为 JSON。DOCX 处理优先考虑 JSZip 和 fast-xml-parser，具体依赖待讨论。
 
+## 开发环境
+
+双方使用 Node.js 24.24.0 和 npm 11.21.3。在仓库根目录操作。使用 nvm 的同学首次运行 `nvm install`，以后打开新终端时运行 `nvm use`，它会读取 `.nvmrc`。也可以直接安装对应版本的 Node.js。
+
+首次拉取项目或锁文件更新后，执行以下命令安装依赖并检查类型。
+
+```sh
+node --version
+npm --version
+npm ci
+npm run typecheck
+```
+
+当前类型检查覆盖环境声明，后续会自动检查 `src/` 和 `tests/` 中的 TypeScript 文件。插件联调时使用 DeepSeek Harness 0.2.2-rc.5。依赖变更方式见[技术栈说明](docs/public/技术栈说明.md)。
+
 ## 项目目录
 
 ```text
 dsh-pluging/
 ├── README.md
 ├── .gitignore
+├── .nvmrc
+├── package.json
+├── package-lock.json
+├── tsconfig.json
 ├── src/
+│   ├── env.d.ts   Node.js 类型声明入口
 │   ├── engine/    文档处理引擎
 │   ├── plugin/    Harness 插件与本地服务
 │   ├── web/       Web 仲裁界面
