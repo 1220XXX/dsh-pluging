@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocGit · 冲突仲裁</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><path d="M6 8v8m12-8c0 7-12 2-12 8"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h10m3-3 2 2 4-5"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4c1.5 7 2 7.5 9 9-7 1.5-7.5 2-9 9-1.5-7-2-7.5-9-9 7-1.5 7.5-2 9-9ZM19 1v6m-3-3h6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4M13 21h8"/></symbol>
+    <symbol id="context" viewBox="0 0 24 24"><path d="M5 4h14M3 9h18v6H3zM5 20h14"/></symbol>
+    <symbol id="keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/></symbol>
+  </svg>
+  <header>
+    <div class="mast">
+      <div class="brand"><svg><use href="#branch"/></svg>DocGit</div>
+      <div class="document"><svg><use href="#file"/></svg><strong id="filename">正在加载文档…</strong></div>
+      <div id="authors" class="badges"></div>
+      <div class="progress"><span id="count" aria-live="polite"></span><progress id="meter" max="1" value="0" aria-label="裁决进度"></progress></div>
+      <button id="theme" class="square" aria-label="切换至浅色主题" title="切换至浅色主题"><svg><use href="#sun"/></svg></button>
+    </div>
+    <div class="toolbar">
+      <nav aria-label="主视图">
+        <button id="review-tab" aria-pressed="true"><svg><use href="#branch"/></svg>冲突仲裁</button>
+        <button id="preview-tab" aria-pressed="false"><svg><use href="#list"/></svg>合并总览预览</button>
+      </nav>
+      <div class="actions">
+        <button id="refresh-job" disabled><svg><use href="#refresh"/></svg>刷新建议</button>
+        <button id="batch" class="accent" disabled title="仅采纳未决的非空互补或措辞建议，跳过实质矛盾"><svg><use href="#spark"/></svg>一键采纳互补/措辞类 AI 建议</button>
+        <button id="export" class="primary" disabled aria-describedby="remaining"><svg><use href="#download"/></svg>确认合并并导出 Word</button>
+      </div>
+    </div>
+  </header>
+  <div id="error" role="alert" hidden><span></span><button id="retry">重试</button><button id="discard">放弃未保存的修改</button></div>
+  <div class="workspace" hidden>
+    <aside>
+      <div class="side-heading"><h2>冲突列表</h2><span id="total"></span><span id="remaining"></span></div>
+      <div id="filters" role="group" aria-label="冲突筛选">
+        <button data-filter="all" aria-pressed="true">全部</button>
+        <button data-filter="pending" aria-pressed="false" title="仅看未决">未决</button>
+        <button data-filter="contradictory" aria-pressed="false" title="仅看实质矛盾">实质矛盾</button>
+      </div>
+      <div id="conflicts"></div>
+      <div class="shortcuts">
+        <strong><svg><use href="#keys"/></svg>键盘快捷键</strong>
+        <div>切换冲突 <span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+        <div>快选对比方案 <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span></div>
+      </div>
+    </aside>
+    <main>
+      <div id="review">
+        <div class="heading">
+          <h1 id="title"></h1><span id="kind" class="tag"></span><span id="location"></span>
+          <div class="pager">
+            <button id="prev" class="square" aria-label="上一条冲突"><svg><use href="#right"/></svg></button>
+            <span id="position"></span>
+            <button id="next" class="square" aria-label="下一条冲突"><svg><use href="#right"/></svg></button>
+          </div>
+        </div>
+        <details id="contexts">
+          <summary><svg><use href="#context"/></svg>原稿上下文<svg class="caret"><use href="#right"/></svg></summary>
+          <div id="context-text"></div>
+        </details>
+        <section id="cards" aria-label="版本对比"></section>
+        <section id="analysis" hidden>
+          <div class="section-head">
+            <h2><svg><use href="#spark"/></svg>DeepSeek 语义分析</h2><span id="category" class="tag"></span>
+            <button id="copy-prompt"><svg><use href="#copy"/></svg>复制追问词</button>
+          </div>
+          <div id="advice"></div>
+        </section>
+        <section class="decision">
+          <div class="section-head">
+            <h2><svg><use href="#edit"/></svg>裁决方案</h2>
+            <span id="save-state" role="status"></span>
+          </div>
+          <div id="choices" role="group" aria-label="选择裁决方案"></div>
+          <label for="editor">最终文本</label>
+          <textarea id="editor" rows="3" placeholder="选择上方方案，或直接输入最终文本"></textarea>
+          <div class="editor-footer">
+            <span id="hint">手动修改将自动切换为自定义裁决</span>
+            <button id="next-open">下一条未决<svg><use href="#right"/></svg></button>
+          </div>
+        </section>
+      </div>
+      <div id="empty" class="empty" hidden></div>
+      <section id="preview" hidden>
+        <div class="heading"><h1>合并总览预览</h1><span id="summary"></span></div>
+        <div id="changes"></div>
+      </section>
+      <button id="show-result" hidden><svg><use href="#check"/></svg>查看上次导出结果</button>
+    </main>
+  </div>
+  <dialog id="result" aria-labelledby="result-title">
+    <h1 id="result-title"><svg><use href="#check"/></svg>导出成功</h1>
+    <div id="output"></div>
+    <form method="dialog"><button class="primary">完成</button></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
