@@ -4,7 +4,7 @@ DocGit 是一个两人课程项目，目标是做一个可安装到 DeepSeek Har
 
 小组成员经常从同一份初稿出发，各自交回一份修改版。逐份复制容易漏掉改动，也很难分清同一段话是谁改的。DocGit 计划以初稿为基准，自动合并互不冲突的修改，把需要取舍的段落交给用户。
 
-**当前进度**：已建立目录、文档和 TypeScript 开发环境。所有业务功能均未开始，模块接口待双方讨论。
+**当前进度**：已完成文档设计、公共接口契约（`src/shared/`）与 DSH 插件工程底座配置，待审阅合并后进入双人并行业务开发。
 
 ## 计划中的功能
 
@@ -39,6 +39,8 @@ node --version
 npm --version
 npm ci
 npm run typecheck
+npm run build
+npm test
 ```
 
 当前类型检查覆盖环境声明，后续会自动检查 `src/` 和 `tests/` 中的 TypeScript 文件。插件联调时使用 DeepSeek Harness 0.2.2-rc.5。依赖变更方式见[技术栈说明](docs/public/技术栈说明.md)。

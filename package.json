@@ -1,14 +1,50 @@
 {
   "name": "docgit",
   "version": "0.0.0",
+  "description": "Word multi-version intelligent merge plugin for DeepSeek Harness (DSH).",
   "private": true,
+  "type": "module",
+  "main": "./dist/plugin/index.js",
+  "types": "./dist/plugin/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin/index.d.ts",
+      "default": "./dist/plugin/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/web",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "docx",
+    "merge"
+  ],
+  "license": "MIT",
   "packageManager": "npm@11.21.3",
   "engines": {
     "node": "24.24.0",
-    "npm": "11.21.3"
+    "npm": "11.21.3",
+    "dsh": ">=0.2.0-rc.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test \".test-dist/tests/**/*.test.js\""
   },
   "devDependencies": {
     "@types/node": "24.19.5",

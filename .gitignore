@@ -8,11 +8,13 @@ Thumbs.db
 # 本地开发产物
 node_modules/
 dist/
+.test-dist/
 coverage/
 *.tsbuildinfo
 *.log
 
-# 本地环境配置
+# 本地环境配置与运行时任务状态
 .env
 .env.*
 !.env.example
+.docgit/
