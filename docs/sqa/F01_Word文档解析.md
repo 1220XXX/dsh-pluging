@@ -58,7 +58,7 @@
 
 ## 开发时查阅
 
-负责人 sqa · 开发目录 `src/engine/` · F01 已实现，待 F02 接入
+负责人 sqa · 开发目录 `src/engine/` · F01 的解析结果已接入 [F02 文档对齐与差异识别](F02_文档对齐与差异识别.md)
 
 <details>
 <summary>三个类分别负责什么？</summary>
