@@ -16,8 +16,10 @@
 - **提交前必跑检查**：
   ```sh
   npm run typecheck
+  npm run build
+  npm test
   ```
-  （后续补齐测试脚本后同步执行 `npm test`。）
+- **ESM 相对导入规范**：仓库启用 `"type": "module"` 与 `"module": "NodeNext"`，TypeScript 内部相对导入须统一使用 `.js` 后缀（例如 `import { DocGitError } from '../shared/index.js'`）。
 
 ## 3. 目录归属与修改红线
 
@@ -36,7 +38,7 @@
 
 - **公共文档入口**：`docs/public/文档说明.md`（重点查看 `需求说明.md`、`总体架构.md`、`技术栈说明.md`、`合作说明.md`、`接口说明.md`）。
 - **`sqa` 模块**：`docs/sqa/功能设计.md`。
-- **`xht` 模块**：`docs/xht/功能设计.md`、`docs/xht/开发与核实工作流.md`、`docs/xht/接口对接提案.md`。
+- **`xht` 模块**：`docs/xht/功能设计.md`、`docs/xht/开发与核实工作流.md`（接口以 `docs/public/接口说明.md` 与 `src/shared/` 为唯一真源）。
 
 ## 5. 核实与留痕要求
 

@@ -1,0 +1,5 @@
+# DeepSeek Harness 插件叠加配置（开发调试：dsh web --patch ./cordis.patch.yml）
+
+- insert:
+    - id: docgit
+      name: './dist/plugin/index.js'
