@@ -58,12 +58,12 @@
 
 ## 开发时查阅
 
-负责人 sqa · 开发目录 `src/engine/` · F01 已实现，待 F02 接入
+负责人 sqa · 开发目录 `src/engine/` · F01 的解析结果已接入 [F02 文档对齐与差异识别](F02_文档对齐与差异识别.md)
 
 <details>
 <summary>三个类分别负责什么？</summary>
 
-引擎内部用 [`DocxParser.parse(request)`](../../src/engine/parser/docx-parser.ts) 读取一组文件。结果中的 `base` 是原稿，`versions` 按传入顺序保存各份修改稿。单独试读一份文件时可以用 `parseFile(filePath)`。后续由 `compare()` 调用，插件无需额外调用这三个类。
+[`compare()`](../../src/engine/document-engine.ts) 通过 [`DocxParser.parse(request)`](../../src/engine/parser/docx-parser.ts) 读取一组文件。结果中的 `base` 是原稿，`versions` 按传入顺序保存各份修改稿，`baseFileSha256` 是供 [F05](F05_合并计划生成.md) 使用的原稿文件指纹。单独试读一份文件时可以用 `parseFile(filePath)`。
 
 | 分工 | 类名 | 具体工作 |
 | --- | --- | --- |
