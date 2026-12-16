@@ -170,7 +170,7 @@ test('Cordis 入口只依赖 tools 和 commands，注册六个封闭 Schema 工�
 
 test('工具串行完成扫描、比较、增量建议、HTTP 人工裁决、导出和查询', async t => {
   const root = await workspace(t)
-  const { tools, call, command } = host(t, { workspaceDir: root })
+  const { tools, call, command } = host(t, { workspaceDir: root, engineFactory: () => new MockDocumentEngine() })
   const scan = await call('docgit_scan_files', { directory: '.' })
   assert.equal(scan.directory, root)
   assert.equal(scan.files.length, 3)
@@ -226,7 +226,9 @@ test('工具串行完成扫描、比较、增量建议、HTTP 人工裁决、导
 })
 
 test('/docgit 支持空输入、list 与无 AI 直接打开，非法命令和不存在的任务返回错误', async t => {
-  const { call, command } = host(t, { workspaceDir: await workspace(t) })
+  const { call, command } = host(t, {
+    workspaceDir: await workspace(t), engineFactory: () => new MockDocumentEngine(),
+  })
   assert.match((await command('')).text!, /暂无/)
   const { jobId } = await call('docgit_compare', input)
   const list = await command('  list ')
@@ -290,7 +292,9 @@ test('按每次调用的 session 解析目录，同一目录复用引擎和端�
 
 test('可选服务通过 Cordis get 读取，单份修改版可无冲突直接导出', async t => {
   const root = await workspace(t)
-  const { call, tools } = host(t, { workspaceDir: join(root, 'unused') }, {
+  const { call, tools } = host(t, {
+    workspaceDir: join(root, 'unused'), engineFactory: () => new MockDocumentEngine(),
+  }, {
     get(key) {
       assert.equal(key, 'workingDirectory')
       return { defaultDirectory: root }

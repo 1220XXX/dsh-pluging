@@ -1,10 +1,10 @@
 import { resolve } from 'node:path'
+import { DocumentEngine } from '../engine/document-engine.js'
 import type { IDocumentEngine } from '../shared/index.js'
 import { docgitCommand } from './commands.js'
 import type { DshContext, ExecutionContext } from './dsh-types.js'
 import { ArbitrationServer } from './http-server.js'
 import { MergeJobManager, type MergeJobRecord } from './job-manager.js'
-import { MockDocumentEngine } from './mock-engine.js'
 import { docgitTools } from './tools.js'
 
 export const name = 'docgit'
@@ -76,7 +76,7 @@ export class WorkspaceRuntimePool {
     const directory = resolve(sessionDir || service?.defaultDirectory || this.config.workspaceDir || process.cwd())
     let runtime = this.runtimes.get(directory)
     if (!runtime) {
-      const engine = this.config.engineFactory?.(directory) ?? new MockDocumentEngine()
+      const engine = this.config.engineFactory?.(directory) ?? new DocumentEngine()
       runtime = new WorkspaceRuntime(directory, engine)
       this.runtimes.set(directory, runtime)
     }
