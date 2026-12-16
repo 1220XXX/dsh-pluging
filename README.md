@@ -74,6 +74,26 @@ dsh web
 
 > DeepSeek Harness 0.2.2-rc.5 Web 端在空白新会话的欢迎页不显示命令结果卡片，请在已发送过至少一条普通消息的会话或任意历史会话中使用 `/docgit list` 和 `/docgit open <jobId>`。
 
+## 界面与演示效果
+
+### 1. DSH 对话驱动工具链与语义分析
+
+![DSH 对话驱动 DocGit 工具链](docs/images/01-dsh-tool-workflow.png)
+
+### 2. 内容互补融合与一键采纳（3 人协同论文样例）
+
+![内容互补语义融合与一键采纳亮起](docs/images/02-arbitration-complementary.png)
+
+### 3. 实质矛盾防呆机制（预算数值冲突）
+
+![实质矛盾冲突仲裁与安全防呆](docs/images/03-arbitration-contradictory.png)
+
+### 4. 合并总览预览、导出弹窗与真实 Word / 报告核验
+
+![合并总览预览与导出成功弹窗](docs/images/04-export-modal.png)
+
+![真实导出 Word 终稿与变更溯源报告](docs/images/05-merged-docx-report.png)
+
 ## 架构与分工
 
 | 模块 | 负责人 | 职责 |
