@@ -1,65 +1,18 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { hash } from 'node:crypto'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import JSZip from 'jszip'
 import { DocumentEngine } from '../../src/engine/document-engine.js'
 import type { MergePlan } from '../../src/engine/models/merge-plan.js'
 import { MergeJobManager, type MergeJobRecord } from '../../src/plugin/job-manager.js'
 import { DocGitError } from '../../src/shared/index.js'
+import { files, image, li, paragraphs, project, table, wang } from './fixtures/word-files.js'
 
 const engine = new DocumentEngine()
-const wang = { versionId: 'v1', authorLabel: '小王' }
-const li = { versionId: 'v2', authorLabel: '小李' }
-const authors = [wang, li, { versionId: 'v3', authorLabel: '小张' }]
-const table = '<w:tbl><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>'
-const image = '<w:p><w:r><w:drawing/></w:r></w:p>'
-
-function paragraphs(...texts: string[]) {
-  return texts.map(text => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`).join('')
-}
-
-const project = [
-  paragraphs('项目计划', '预计六月交付。', '') + table + paragraphs('提交验收报告'),
-  paragraphs('项目计划', '负责人是小王。', '预计七月交付。', '') + table,
-  paragraphs('项目计划', '负责人是小王。', '预计八月交付。', '') + table + paragraphs('提交验收报告'),
-] as const
-
-async function files(t: TestContext, base: string, ...edits: (string | null)[]) {
-  const directory = await mkdtemp(join(tmpdir(), 'docgit-compare-'))
-  const originals = new Map<string, Buffer>()
-  t.after(async () => {
-    try {
-      for (const [path, bytes] of originals) assert.deepEqual(await readFile(path), bytes, path)
-    } finally {
-      await rm(directory, { recursive: true, force: true })
-    }
-  })
-
-  async function write(name: string, body: string | null) {
-    const path = join(directory, name + '.docx')
-    const zip = new JSZip()
-    const ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
-    zip.file('word/document.xml', `<w:document xmlns:w="${ns}"><w:body>${body}</w:body></w:document>`)
-    // 正文完全相同的文件也可以有不同的页眉，文件指纹应能区分它们。
-    zip.file('word/header1.xml', `<w:hdr xmlns:w="${ns}">${paragraphs(name)}</w:hdr>`)
-    const bytes = body === null ? Buffer.from('损坏的文件') : await zip.generateAsync({ type: 'nodebuffer' })
-    await writeFile(path, bytes)
-    originals.set(path, bytes)
-    return path
-  }
-
-  const baseFilePath = await write('原稿', base)
-  const versions = await Promise.all(edits.map(async (body, i) => ({
-    ...authors[i], filePath: await write(authors[i].authorLabel, body),
-  })))
-  return { directory, request: { baseFilePath, versions } }
-}
 
 async function compare(t: TestContext, base: string, ...edits: string[]) {
   const { request } = await files(t, base, ...edits)

@@ -8,15 +8,16 @@ import { DocGitError } from '../../shared/index.js'
 export class DocxReader {
   async read(filePath: string): Promise<string> {
     const data = await this.readBytes(filePath)
-    return this.readBodyXml(data, filePath)
+    return (await this.openDocument(data, filePath)).xml
   }
 
   /** 指纹和正文来自同一次读取。指纹覆盖整个 DOCX，包括未参与比较的内容。 */
   async readBase(filePath: string) {
     const data = await this.readBytes(filePath)
     const baseFileSha256 = createHash('sha256').update(data).digest('hex')
-    const xml = await this.readBodyXml(data, filePath)
-    return { xml, baseFileSha256 }
+    const { xml, archive } = await this.openDocument(data, filePath)
+    // 导出直接使用这份已核对指纹的副本，避免检查后再次打开路径时读到另一份文件。
+    return { xml, baseFileSha256, data, archive }
   }
 
   private async readBytes(filePath: string): Promise<Buffer> {
@@ -38,12 +39,12 @@ export class DocxReader {
     }
   }
 
-  private async readBodyXml(data: Buffer, filePath: string): Promise<string> {
+  private async openDocument(data: Buffer, filePath: string) {
     try {
       const archive = await JSZip.loadAsync(data)
       const document = archive.file('word/document.xml')
       if (!document) throw new Error('缺少 word/document.xml')
-      return await document.async('string')
+      return { archive, xml: await document.async('string') }
     } catch (error) {
       throw new DocGitError('INVALID_DOCX', `无法读取 Word 正文：${filePath}`, {
         filePath,
