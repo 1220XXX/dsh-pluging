@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
 import JSZip from 'jszip'
@@ -6,6 +7,19 @@ import { DocGitError } from '../../shared/index.js'
 /** 仅读取 DOCX 中的正文，页眉、页脚和媒体文件无需解压。 */
 export class DocxReader {
   async read(filePath: string): Promise<string> {
+    const data = await this.readBytes(filePath)
+    return this.readBodyXml(data, filePath)
+  }
+
+  /** 指纹和正文来自同一次读取。指纹覆盖整个 DOCX，包括未参与比较的内容。 */
+  async readBase(filePath: string) {
+    const data = await this.readBytes(filePath)
+    const baseFileSha256 = createHash('sha256').update(data).digest('hex')
+    const xml = await this.readBodyXml(data, filePath)
+    return { xml, baseFileSha256 }
+  }
+
+  private async readBytes(filePath: string): Promise<Buffer> {
     if (basename(filePath).startsWith('~$')) {
       throw new DocGitError('FILE_LOCKED', `请选择原文件，不能使用 Word 临时文件：${filePath}`, { filePath })
     }
@@ -13,9 +27,8 @@ export class DocxReader {
       throw new DocGitError('INVALID_DOCX', `请选择 .docx 文件：${filePath}`, { filePath })
     }
 
-    let data: Buffer
     try {
-      data = await readFile(filePath)
+      return await readFile(filePath)
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code
       if (code === 'ENOENT' || code === 'ENOTDIR') {
@@ -23,7 +36,9 @@ export class DocxReader {
       }
       throw new DocGitError('FILE_LOCKED', `无法读取文件：${filePath}`, { filePath, code })
     }
+  }
 
+  private async readBodyXml(data: Buffer, filePath: string): Promise<string> {
     try {
       const archive = await JSZip.loadAsync(data)
       const document = archive.file('word/document.xml')
