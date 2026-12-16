@@ -44,7 +44,7 @@ dsh plugin --profile web add .
 dsh web
 ```
 
-安装后可在存放 Word 文件的目录运行 `dsh web`，无需再叠加同一个 patch。可在对话中输入 `/docgit list` 检查命令是否已加载。
+安装后可在存放 Word 文件的目录运行 `dsh web`，无需再叠加同一个 patch。在输入框键入 `/`，若候选菜单中出现 `docgit`，即表示插件已加载。要查看 `/docgit list` 的结果卡片，请在已有对话（非空白新会话）中执行该命令。
 
 ## 在 DSH 中合并文档
 
@@ -71,6 +71,8 @@ dsh web
 
 - `/docgit list` 列出任务编号、状态、裁决进度及导出路径。
 - `/docgit open <jobId>` 打开指定任务。将 `<jobId>` 替换为列表中的实际编号，即使尚无 AI 建议也可手动裁决。
+
+> DeepSeek Harness 0.2.2-rc.5 Web 端在空白新会话的欢迎页不显示命令结果卡片，请在已发送过至少一条普通消息的会话或任意历史会话中使用 `/docgit list` 和 `/docgit open <jobId>`。
 
 ## 架构与分工
 
